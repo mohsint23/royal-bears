@@ -164,6 +164,7 @@ export async function refreshPlayerDatabase(guild: Guild, opts: { pushSheet?: bo
   await syncBotMessages(channel, guild.client.user.id, await playerDatabaseBodies(rows))
   if (opts.pushSheet !== false) {
     console.log(`[sheet] pushing ${rows.length} applicants`)
+    for (const r of rows) console.log(`[sheet]   ${r.username}: tier_list=${r.tier_list ?? 'null'}, url=${tierListUrl(r.tier_list) ?? 'none'}`)
     await pushToGoogleSheet(rows).then(() => console.log('[sheet] push ok')).catch((err) => console.error('[sheet] push failed:', err))
   }
 }
