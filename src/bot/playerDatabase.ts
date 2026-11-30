@@ -146,27 +146,12 @@ const ON_TEAM: string[] = [
 export async function visibleApplicants(guild: Guild): Promise<Ticket[]> {
   const newest = new Map<string, Ticket>()
   const since = config.tryoutsSince ?? 0
-  const all = tickets.all()
-  console.log(`[applicants] total tickets in db: ${all.length}, since: ${since} (${since ? new Date(since).toISOString() : 'none'})`)
-  for (const t of all) {
-    if (t.created_at < since) {
-      console.log(`[applicants] skipped ${t.username}: created_at ${t.created_at} (${new Date(t.created_at).toISOString()}) < since`)
-      continue
-    }
+  for (const t of tickets.all()) {
+    if (t.created_at < since) continue
     const seen = newest.get(t.discord_id)
     if (!seen || t.created_at > seen.created_at) newest.set(t.discord_id, t)
   }
-  console.log(`[applicants] after date filter: ${newest.size}`)
-  const ids = [...newest.keys()]
-  if (ids.length) await guild.members.fetch({ user: ids }).catch(() => null)
-  return [...newest.values()]
-    .filter((t) => {
-      const member = guild.members.cache.get(t.discord_id)
-      const teamRole = member?.roles.cache.find((r) => ON_TEAM.includes(r.name))
-      if (teamRole) console.log(`[applicants] excluded ${t.username}: has role "${teamRole.name}"`)
-      return !member || !teamRole
-    })
-    .sort((a, b) => a.created_at - b.created_at)
+  return [...newest.values()].sort((a, b) => a.created_at - b.created_at)
 }
 
 /** Re-renders the channel. Safe to call often; a missing channel is a no-op. */
