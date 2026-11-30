@@ -124,6 +124,7 @@ async function createTicket(guild: Guild, member: GuildMember): Promise<TextChan
   await channel.send(
     `<@${member.id}> welcome — just you and the captains in here. ${QUESTIONS.length} quick questions, one message each.\n${QUESTIONS[0]!.prompt}`,
   )
+  refreshPlayerDatabase(guild).catch((err) => console.error('[player-db] after ticket create:', err))
   return channel
 }
 
@@ -168,6 +169,7 @@ export async function handleTicketMessage(message: Message) {
   const next = nextQuestion(answers)
   if (next) {
     await message.channel.send(next.prompt)
+    refreshPlayerDatabase(message.guild!).catch((err) => console.error('[player-db] after answer:', err))
     return
   }
   await postSummary(message.channel as TextChannel, tickets.byChannel(ticket.channel_id)!)
