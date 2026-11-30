@@ -171,8 +171,7 @@ export async function refreshPlayerDatabase(guild: Guild, opts: { pushSheet?: bo
   const rows = await visibleApplicants(guild)
   await syncBotMessages(channel, guild.client.user.id, await playerDatabaseBodies(rows))
   if (opts.pushSheet !== false) {
-    // The sheet only lists finished applications; the board keeps the rest.
-    await pushToGoogleSheet(rows.filter((t) => isComplete(ticketAnswers(t)))).catch((err) => console.error('[sheet] push failed:', err))
+    await pushToGoogleSheet(rows).catch((err) => console.error('[sheet] push failed:', err))
   }
 }
 
