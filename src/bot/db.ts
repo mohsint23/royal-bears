@@ -458,3 +458,27 @@ export const tickets = {
   markNudged: (channelId: string) =>
     db.prepare('UPDATE tryout_tickets SET nudged_at = ? WHERE channel_id = ?').run(Date.now(), channelId),
 }
+
+// The Iron IV race (January 2027): one entry per person, on one of their accounts.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS race_entries (
+    discord_id TEXT PRIMARY KEY,
+    puuid      TEXT NOT NULL,
+    joined_at  INTEGER NOT NULL
+  );
+`)
+
+export type RaceEntry = { discord_id: string; puuid: string; joined_at: number }
+
+export const raceEntries = {
+  all: () => db.prepare('SELECT * FROM race_entries ORDER BY joined_at ASC').all() as RaceEntry[],
+  get: (discordId: string) =>
+    db.prepare('SELECT * FROM race_entries WHERE discord_id = ?').get(discordId) as RaceEntry | undefined,
+  /** Joining again with another account swaps the account but keeps the original entry time. */
+  join: (discordId: string, puuid: string) =>
+    db.prepare(`
+      INSERT INTO race_entries (discord_id, puuid, joined_at) VALUES (?, ?, ?)
+      ON CONFLICT(discord_id) DO UPDATE SET puuid = excluded.puuid
+    `).run(discordId, puuid, Date.now()),
+  leave: (discordId: string) => db.prepare('DELETE FROM race_entries WHERE discord_id = ?').run(discordId).changes > 0,
+}
