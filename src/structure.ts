@@ -261,6 +261,7 @@ export const CATEGORIES: CategoryDef[] = [
       { name: 'looking-for-game', type: 'text', topic: 'Post here when you want a duo or a full 5' },
       { name: 'clips', type: 'text', topic: 'Outplays, disasters, and everything in between' },
       { name: 'stat-updates', type: 'text', readOnly: true, topic: 'Rank changes and weekly roundups, posted by the bot' },
+      { name: 'race', type: 'text', readOnly: true, topic: 'The Iron IV race: highest Solo/Duo rank at the end of January wins. Join with the button' },
       { name: 'bot-commands', type: 'text', topic: 'Run bot commands in here to keep other channels clean. Start with /register' },
       { name: 'General', type: 'voice' },
       { name: 'Duo Queue 1', type: 'voice' },

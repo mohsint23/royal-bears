@@ -38,6 +38,7 @@ import { startPolling } from './jobs/poll.js'
 import { startWeekly } from './jobs/weekly.js'
 import { startAttendance } from './jobs/attendance.js'
 import { startDecay } from './jobs/decay.js'
+import { handleRaceButton, isRaceButton, startRace } from './race.js'
 
 // GuildMessages + MessageContent exist only so tryout tickets can read typed
 // answers; MessageContent is a privileged intent switched on in the portal.
@@ -79,6 +80,7 @@ client.once(Events.ClientReady, async (ready) => {
   startWeekly(client)
   startAttendance(client)
   startDecay(client)
+  startRace(client)
   startTicketNudges(client)
   startWeb(client)
   console.log(
@@ -100,6 +102,7 @@ client.on(Events.InteractionCreate, async (interaction: Interaction) => {
       if (isScrimButton(interaction.customId)) await handleScrimButton(interaction)
       else if (isRoleButton(interaction.customId)) await handleRoleButton(interaction)
       else if (isTicketButton(interaction.customId)) await handleTicketButton(interaction)
+      else if (isRaceButton(interaction.customId)) await handleRaceButton(interaction)
       return
     }
     if (!interaction.isChatInputCommand()) return

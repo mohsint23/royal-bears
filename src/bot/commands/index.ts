@@ -8,6 +8,7 @@ import { letin } from './letin.js'
 import { multi } from './multi.js'
 import { pace } from './pace.js'
 import { pool } from './pool.js'
+import { race } from './race.js'
 import { profile } from './profile.js'
 import { refresh } from './refresh.js'
 import { register } from './register.js'
@@ -18,7 +19,7 @@ import type { Command } from './types.js'
 
 export const commands: Command[] = [
   register, accounts, profile, team, leaderboard, multi, pool, scrim, help,
-  pace, champ, decay, refresh, setkey, applicants, letin,
+  race, pace, champ, decay, refresh, setkey, applicants, letin,
 ]
 
 export const byName = new Map<string, Command>(commands.map((c) => [c.data.name, c]))

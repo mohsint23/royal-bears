@@ -32,6 +32,7 @@ export const config = {
   opggRegion: process.env.OPGG_REGION || 'euw',
   statChannel: process.env.STAT_CHANNEL || 'stat-updates',
   attendanceChannel: process.env.ATTENDANCE_CHANNEL || 'attendance',
+  raceChannel: process.env.RACE_CHANNEL || 'race',
   playerDbChannel: process.env.PLAYER_DB_CHANNEL || 'player-database',
   databasePath: process.env.DATABASE_PATH || './data/royal-bears.db',
   /** Where the tiny web server listens. Railway sets PORT; locally it stays off unless set. */

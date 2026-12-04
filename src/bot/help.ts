@@ -18,6 +18,7 @@ const EVERYONE: readonly (readonly [string, string])[] = [
   ['/pool view `[user]` `[team]`', 'Show a player’s tier list, or a whole roster’s at once. Leave both off for your own.'],
   ['/pool remove', 'Delete one of your tier lists.'],
   ['/decay `[refresh]`', 'Days of ranked decay each Diamond+ account has banked. Anyone running low gets pinged at 10:00.'],
+  ['/race `board|join|leave`', 'The Iron IV race: highest Solo/Duo rank at the end of January wins. `join` enters you on your main, or pick `account:`.'],
   ['/help', 'This message.'],
   ['Position and game roles', 'Not a command — the buttons in #get-roles set your lanes and your game roles.'],
 ]
@@ -26,6 +27,7 @@ const STAFF: readonly (readonly [string, string])[] = [
   ['/scrim `when:` `team:` `[opponent]`', 'Post a scrim with In / Maybe / Out buttons.'],
   ['/pace `[week]` `[refresh]`', 'Captains and officer only. How each roster is tracking against its weekly games.'],
   ['/champ set|remove|list', 'Captains and officer only. Champions a player should be getting ranked games on.'],
+  ['/race post|start', 'Post or update the race board in the race channel; set the day the new season started.'],
   ['/refresh', 'Pull everyone’s latest games from Riot right now.'],
   ['/setkey', 'Paste a fresh Riot API key when the old one expires.'],
 ]
@@ -74,6 +76,7 @@ export function topicText(): string {
     '/multi a|b|c — one op.gg link for a roster',
     '/pool upload image: — upload your tier list',
     '/pool view user:|team: — see tier lists',
+    '/race — the Iron IV race standings, join or leave',
     '',
     'Staff: /scrim, /refresh, /setkey',
     'Tracker quiet? The Riot key expires daily — staff run /setkey.',
