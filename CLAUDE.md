@@ -36,6 +36,10 @@ See `.env.example`. Key ones:
 - `GOOGLE_SHEET_SECRET` — shared secret between bot and Apps Script
 - `GOOGLE_SHEET_URL` — the sheet's share link (shown as a button in Discord)
 - `TRYOUTS_SINCE` — date cutoff for which tryout tickets appear (e.g. `2026-11-24`)
+- `PORT` / `PUBLIC_URL` — web server for tier-list images and `/sheet-edit` (Railway sets `PORT` and `RAILWAY_PUBLIC_DOMAIN`)
+- `STAT_CHANNEL` / `ATTENDANCE_CHANNEL` / `PLAYER_DB_CHANNEL` — channel names, with sensible defaults
+- `RIOT_API_KEY` — optional fallback; `/setkey` normally supplies the key
+- `SEED_DATA` — optional base64 JSON of account links to import when moving host
 
 Riot API keys expire every 24 hours. `/setkey` in Discord replaces it without restarting.
 
@@ -65,10 +69,16 @@ src/
     colours.ts        Colour picker (20 reaction-based colour roles in #colours)
     games.ts          Game role definitions (League, Valorant, Deadlock, DBD, Minecraft, etc.)
     champs.ts         Champion pool image storage
-    commands/         One file per slash command (18 commands)
+    commands/         One file per slash command (16 commands, registered in index.ts)
       help.ts, register.ts, accounts.ts, profile.ts, team.ts,
       leaderboard.ts, multi.ts, pool.ts, scrim.ts, refresh.ts,
-      setkey.ts, applicants.ts, letin.ts, decay.ts, pace.ts, champ.ts, types.ts, index.ts
+      setkey.ts, applicants.ts, letin.ts, decay.ts, pace.ts, champ.ts
+      (+ types.ts for the Command type, index.ts for the list)
+    jobs/             Background jobs: poll.ts (30-min rank sync), weekly.ts (Sunday
+                      roundup), attendance.ts (daily games check), decay.ts (daily
+                      decay warnings), announce.ts (shared channel/ping helpers)
+    playerDatabase.ts #player-database board (applicant cards + spreadsheet)
+    seed.ts           One-time import of account links from SEED_DATA
   structure.ts        Server blueprint: every role, channel, category, permission overwrite
   setup.ts            Applies structure.ts to the live server (additive, never deletes)
   postHelp.ts         Posts/updates pinned help in #bot-commands
@@ -108,6 +118,11 @@ assets/
 - Posts tier/division changes to #stat-updates (ignores LP-only moves)
 - Rank roles auto-assigned from best linked account
 - Sunday 18:00 UK: weekly roundup (most games, best winrate, team champs, standings)
+
+### Roster games check
+- Every morning: #attendance report of each roster's ranked games against `WEEKLY_GAME_TARGET` (10/week, all linked accounts). Monday reports the finished week and is the only day that pings
+- Every morning: Diamond+ decay warnings in #stat-updates for anyone running low
+- `/pace` and `/decay` give the same reports on demand; `/champ` sets per-player champion targets that the report tracks
 
 ### Server structure
 - Defined in `src/structure.ts` — single source of truth

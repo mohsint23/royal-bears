@@ -198,16 +198,21 @@ Champion pools and scrims work with no key at all.
 | `/team a\|b\|c` | anyone | The roster at a glance, with a multi-search link |
 | `/leaderboard [sort] [team]` | anyone | The ladder, replied publicly. One place per player, `sort:` rank (default), games this week or win rate |
 | `/multi a\|b\|c` | anyone | Just the op.gg multi-search link for a roster |
-| `/pool upload image:` | anyone | Upload a tier list image |
-| `/pool view user:` | anyone | Show a player's tier list |
-| `/pool remove` | anyone | Delete one of your tier lists |
-| `/pool view [user]` | anyone | Show a player's pool |
+| `/pool upload image: [position]` | anyone | Upload a tier list image, for the whole pool or one role |
+| `/pool view [user] [team]` | anyone | Show a player's tier lists, or a whole roster's. Leave both off for your own |
+| `/pool remove [position]` | anyone | Delete one of your tier lists |
+| `/decay [refresh]` | anyone | Days of ranked decay each Diamond+ account has banked |
+| `/pace [week] [refresh]` | captains | How each roster is tracking against its weekly games target |
+| `/champ set\|remove\|list` | captains | Champions a player should be getting ranked games on, with progress |
 | `/scrim when: team:` | staff | Posts a scrim with In / Maybe / Out buttons |
 | `/refresh` | staff | Pull everyone's latest games from Riot right now |
+| `/applicants` | staff | Spreadsheet of every tryout application |
+| `/letin user:` | staff | Gives a uni student the Member role, unlocking #socials and tryouts |
 | `/help` | anyone | The command list, replied privately |
 | `/setkey` | staff | Paste a fresh Riot key |
 
 "Staff" means Staff, LoL Officer, either captain, Coach, or the server owner.
+"Captains" means the team captains and the LoL Officer (the tracker roles).
 
 ## Why some options are required
 
