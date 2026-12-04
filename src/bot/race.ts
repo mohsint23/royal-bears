@@ -199,11 +199,42 @@ function freshness(racers: Racer[]): string {
   return `Ranks checked <t:${unix(Math.max(...stamps))}:R>.`
 }
 
-export function raceButtons() {
+export function raceButtons(disabled = false) {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId(JOIN).setLabel('Join the race').setEmoji('🏁').setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId(LEAVE).setLabel('Leave').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId(JOIN).setLabel('Join the race').setEmoji('🏁').setStyle(ButtonStyle.Success).setDisabled(disabled),
+    new ButtonBuilder().setCustomId(LEAVE).setLabel('Leave').setStyle(ButtonStyle.Secondary).setDisabled(disabled),
   )
+}
+
+// ---------------------------------------------------------------- draft mode
+
+const DRAFT_KEY = 'race_draft'
+const isDraft = () => settings.get(DRAFT_KEY) === '1'
+const DRAFT_NOTE = '-# 📝 **Draft for staff review.** Not live yet, so the buttons are switched off.'
+
+/** A made-up mid-race board, shown under the real one while in draft so reviewers see both states. */
+export function exampleBoardEmbed(): EmbedBuilder {
+  const at = Date.UTC(2027, 0, 20, 12)
+  const rank = (tier: string | null, division: string | null, lp: number, wins: number, losses: number) => ({
+    tier, division, lp, wins, losses, updated_at: at - 12 * 60_000,
+  })
+  const sample: Racer[] = [
+    { discordId: '1', name: 'Player A', riotId: 'A#EUW', joinedAt: 0, rank: rank('MASTER', 'I', 112, 70, 48) },
+    { discordId: '2', name: 'Player B', riotId: 'B#EUW', joinedAt: 1, rank: rank('DIAMOND', 'II', 45, 61, 40) },
+    { discordId: '3', name: 'Player C', riotId: 'C#EUW', joinedAt: 2, rank: rank('DIAMOND', 'II', 45, 80, 62) },
+    { discordId: '4', name: 'Player D', riotId: 'D#EUW', joinedAt: 3, rank: rank('EMERALD', 'I', 80, 33, 25) },
+    { discordId: '5', name: 'Player E', riotId: 'E#EUW', joinedAt: 4 },
+  ]
+  return boardEmbed(sample, at, DEFAULT_RACE_START).setTitle('Example: the board mid-race (made-up players)')
+}
+
+function boardBody(guild: Guild) {
+  const over = racePhase(Date.now(), raceStart()) === 'over'
+  const draft = isDraft()
+  return {
+    embeds: draft ? [boardEmbed(currentRacers(guild)), exampleBoardEmbed()] : [boardEmbed(currentRacers(guild))],
+    components: over ? [] : [raceButtons(draft)],
+  }
 }
 
 // ---------------------------------------------------------------- joining
@@ -261,10 +292,11 @@ function storedBoard() {
  * Puts the announcement and the board in `channel`. Re-running edits the same
  * two messages in place; posting to another channel starts afresh there.
  */
-export async function postRace(guild: Guild, channel: TextChannel) {
+export async function postRace(guild: Guild, channel: TextChannel, options: { draft?: boolean } = {}) {
   await guild.members.fetch().catch(() => {})
-  const announcement = { embeds: [announcementEmbed()], components: [] }
-  const board = { embeds: [boardEmbed(currentRacers(guild))], components: [raceButtons()] }
+  settings.set(DRAFT_KEY, options.draft ? '1' : '')
+  const announcement = { content: options.draft ? DRAFT_NOTE : '', embeds: [announcementEmbed()], components: [] }
+  const board = boardBody(guild)
 
   const stored = storedBoard()
   if (stored?.channelId === channel.id) {
@@ -277,7 +309,7 @@ export async function postRace(guild: Guild, channel: TextChannel) {
     }
   }
 
-  const a = await channel.send(announcement)
+  const a = await channel.send(options.draft ? announcement : { embeds: announcement.embeds })
   const b = await channel.send(board)
   settings.set(BOARD_KEY, `${channel.id}:${a.id}:${b.id}`)
   return { edited: false }
@@ -291,8 +323,22 @@ export async function refreshRaceBoard(guild: Guild) {
   if (!channel || channel.type !== ChannelType.GuildText) return
   const board = await channel.messages.fetch(stored.boardId).catch(() => undefined)
   if (!board) return
-  const over = racePhase(Date.now(), raceStart()) === 'over'
-  await board.edit({ embeds: [boardEmbed(currentRacers(guild))], components: over ? [] : [raceButtons()] })
+  await board.edit(boardBody(guild))
+}
+
+/**
+ * On startup: if the race has never been posted, put it up in the race channel
+ * as a draft for staff to review. `/race post` makes it live later.
+ */
+export async function postDraftIfNew(guild: Guild) {
+  if (storedBoard()) return
+  const channel = await findRaceChannel(guild)
+  if (!channel) {
+    console.log(`[race] No race channel (looked for #${config.raceChannel}); draft not posted.`)
+    return
+  }
+  await postRace(guild, channel, { draft: true })
+  console.log(`[race] Draft posted in #${channel.name} for review.`)
 }
 
 /** Freezes the standings and announces the winners. Runs once, just after the deadline. */
@@ -356,5 +402,9 @@ export function startRace(client: Client) {
   }
   // Ranks only move with the 30-minute poll; a few minutes behind it is plenty.
   setInterval(() => tick().catch((err) => console.error('[race] failed:', err)), 5 * 60_000)
-  setTimeout(() => tick().catch((err) => console.error('[race] failed:', err)), 60_000)
+  setTimeout(() => {
+    const guild = client.guilds.cache.get(config.guildId)
+    const first = guild ? postDraftIfNew(guild) : Promise.resolve()
+    first.then(tick).catch((err) => console.error('[race] failed:', err))
+  }, 60_000)
 }

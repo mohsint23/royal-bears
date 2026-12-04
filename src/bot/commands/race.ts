@@ -39,6 +39,9 @@ export const race: Command = {
       s
         .setName('post')
         .setDescription('Staff: post or update the race announcement and live board')
+        .addBooleanOption((o) =>
+          o.setName('draft').setDescription('Post as a draft for review, buttons off (default: live)'),
+        )
         .addChannelOption((o) =>
           o
             .setName('channel')
@@ -112,9 +115,10 @@ export const race: Command = {
       await i.editReply('No race channel found. Pass `channel:` to choose one.')
       return
     }
-    const { edited } = await postRace(i.guild, channel)
+    const draft = i.options.getBoolean('draft') ?? false
+    const { edited } = await postRace(i.guild, channel, { draft })
     await i.editReply(
-      `${edited ? 'Updated' : 'Posted'} the race in ${channel}. Start date on the board: <t:${Math.floor(raceStart() / 1000)}:D> (change with \`/race start\`).`,
+      `${edited ? 'Updated' : 'Posted'} the race in ${channel}${draft ? ' as a draft' : ', live'}. Start date on the board: <t:${Math.floor(raceStart() / 1000)}:D> (change with \`/race start\`).`,
     )
   },
 }
